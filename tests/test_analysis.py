@@ -30,7 +30,8 @@ class AnalysisTests(unittest.TestCase):
             "schema_version": 1, "sweep_id": "fixture", "n": 3, "beta": 0,
             "seed": 234, "burn_in": 2, "samples": 3,
             "points": [{"index": 0, "alpha": 2, "seed": 123}],
-            "model_revision": "thesis-eq-3.3-v1", "method_revision": "single-edge-metropolis-v1",
+            "model_revision": "thesis-eq-3.4-v1", "method_revision": "single-edge-metropolis-v1",
+            "energy": "edge_count_plus_alpha_distance_sum_v1",
             "retention": "paired_post_decision_degrees_every_production_attempt",
             "step_unit": "attempted_edge_flip",
             "observables": ["normalized_max_degree_v1", "normalized_average_degree_v1"],
@@ -70,6 +71,12 @@ class AnalysisTests(unittest.TestCase):
         self.manifest["observables"] = ["raw_mean_degree"]
         (self.root / "manifest.json").write_text(json.dumps(self.manifest))
         with self.assertRaisesRegex(EvidenceError, "observables"):
+            analyze_sweep(self.source)
+        # A sweep recorded under the superseded energy convention must not be reinterpreted.
+        self.manifest["observables"] = ["normalized_max_degree_v1", "normalized_average_degree_v1"]
+        self.manifest["model_revision"] = "thesis-eq-3.3-v1"
+        (self.root / "manifest.json").write_text(json.dumps(self.manifest))
+        with self.assertRaisesRegex(EvidenceError, "model_revision"):
             analyze_sweep(self.source)
 
     def test_incomplete_or_invalid_production_data(self):

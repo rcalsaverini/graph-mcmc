@@ -2,7 +2,7 @@
 
 ## 1. Scientific question and acceptance condition
 
-At fixed graph size $N$ and fixed inverse temperature `beta` in thesis Eq. 3.3, how do the equilibrium expectations of normalized maximum degree and normalized average degree vary with the **bare coupling** `alpha`? A sweep runs one fresh chain per coupling. Its deliverables are paired measurements after each production attempt, provenance sufficient to identify their meaning, and one figure with both estimated means. A second Python process must be able to rebuild the figure from the recorded sweep alone.
+At fixed graph size $N$ and fixed inverse temperature `beta` in thesis Eq. 3.4 (the normalized form, in units of one energy per edge), how do the equilibrium expectations of normalized maximum degree and normalized average degree vary with the **bare coupling** `alpha`? A sweep runs one fresh chain per coupling. Its deliverables are paired measurements after each production attempt, provenance sufficient to identify their meaning, and one figure with both estimated means. A second Python process must be able to rebuild the figure from the recorded sweep alone.
 
 The unit of work visible to a scientist is a sweep. The unit that becomes durable on completion is a run at one parameter point. The unit counted by the sampler is one attempted edge flip. Confusing these units changes what gets averaged and what can be recovered after an interruption.
 
@@ -21,28 +21,30 @@ The first two commands execute a sweep and plot it. `analyze` takes an existing 
 | Input | Meaning |
 |---|---|
 | `--n` | Required integer number of vertices, at least 2. |
-| `--beta` | Required finite, nonnegative inverse temperature in the units of Eq. 3.3. Zero selects the uniform ensemble. |
+| `--beta` | Required finite, nonnegative inverse temperature in the units of Eq. 3.4, where one edge costs one unit of energy. Zero selects the uniform ensemble. |
 | `--alphas` | Distinct finite positive bare couplings. Space- and comma-separated values are accepted. The order identifies the planned point indices. |
 | `--burn-in` | Number of discarded attempts per point. Default 2,000. Zero starts production on the first attempted flip. |
 | `--samples` | Positive number of production attempts per point. Default 5,000. Cadence is one paired observation per attempt. |
 | `--seed` | Nonnegative integer master seed from which the experiment derives point seeds. Default 42. |
 | `--out` | Parent directory for new sweep directories. Default `runs`. The sweep directory itself is the input to replay. |
 
-The default alpha values are `0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256`. The exact grid, seed default, and filesystem layout are implementation choices for this release. The scope follows the final v0 request in the shared conversation. The physical convention follows the supplied design's statement of the thesis equation. The historical executable and its temperature convention are outside the evidence for v0. [Arch conversation](https://chatgpt.com/share/6afcfeae-361c-83e9-ba12-f9a3391c7882)
+The default alpha values are `0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.25, 1.5, 2, 4`, which bracket the crossover at `alpha = 1`. The exact grid, seed default, and filesystem layout are implementation choices for this release. The scope follows the final v0 request in the shared conversation. The physical convention follows thesis Eq. 3.4 in units of one edge, which is the normalization the historical executable used and the one under which the published figures were produced. The 2011 executable itself remains outside the evidence for v0: only its energy normalization and the temperature scale of its published figures are adopted here. [Arch conversation](https://chatgpt.com/share/6afcfeae-361c-83e9-ba12-f9a3391c7882)
 
 ## 2. Physical contract
 
 Let $V=\{0,\ldots,N-1\}$, $B=N(N-1)/2$, and $m=\lvert E\rvert$. A configuration is one simple, undirected, connected graph on exactly those **labeled** vertices. The reference measure assigns each admissible labeled graph unit multiplicity. Distinct labelings that give different edge sets are distinct configurations. For example, there are three labeled paths on three vertices.
 
-For distinct vertices $i,j$, let $d_G(i,j)$ be their shortest-path length in edges. The physical model publishes
+For distinct vertices $i,j$, let $d_G(i,j)$ be their shortest-path length in edges and $S(G)=\sum_{i<j}d_G(i,j)=B\bar\ell(G)$ their pair-distance sum. The physical model publishes
 
 $$
-\bar\ell(G)=\frac{1}{B}\sum_{i<j}d_G(i,j),\qquad
-H_\alpha(G)=\frac{m}{\alpha}+\bar\ell(G),\qquad
+\bar\ell(G)=\frac{1}{B}S(G),\qquad
+H_\alpha(G)=m+\alpha\,S(G),\qquad
 \pi(G)=\frac{\exp[-\beta H_\alpha(G)]}{Z(N,\alpha,\beta)} .
 $$
 
-A disconnected candidate falls outside the state space and is rejected immediately. Proposals require only a log-weight difference. The partition function cancels. In particular, holding `beta` fixed for $m+\alpha\bar\ell$ would change the ensemble across the sweep, because that expression equals $\alpha H_\alpha$.
+This is thesis Eq. 3.4 in units of one edge: with $\phi_e=m/B$ it reads $H_\alpha=B(\phi_e+\alpha\bar\ell)$, so an edge costs one unit of energy and `beta` is measured per edge, which is the scale of the published figures. It is deliberately not Eq. 3.3 as printed. That form reads $m/\alpha+\bar\ell=H_\alpha/\alpha$: it differs by the factor $\alpha$, so at fixed `beta` it holds temperature against a scale that itself moves with the sweep. The two forms are different ensembles. The crossover is visible in the two competing graphs. A star has $m=N-1$ and $S=(N-1)^2$; the complete graph has $m=B$ and $S=B$. Their energies agree when $N-1+\alpha(N-1)^2=B+\alpha B$, which is $\alpha=1$ for every $N\ge 3$.
+
+A disconnected candidate falls outside the state space and is rejected immediately. Proposals require only a log-weight difference. The partition function cancels.
 
 | Observable on one graph | Definition | Check at the endpoints |
 |---|---|---|
@@ -175,8 +177,9 @@ The manifest pins the scientific interpretation and the run environment.
 
 | Field | Value written by v0 |
 |---|---|
-| `model_revision` | `thesis-eq-3.3-v1` |
+| `model_revision` | `thesis-eq-3.4-v1` |
 | `method_revision` | `single-edge-metropolis-v1` |
+| `energy` | `edge_count_plus_alpha_distance_sum_v1`, meaning $H_\alpha=m+\alpha S$ |
 | `observables` | Ordered IDs `normalized_max_degree_v1`, `normalized_average_degree_v1` |
 | `evaluator`, `initial_state` | `networkx-full-distance-sum-v1`, `complete_labeled_graph` |
 | `step_unit`, `retention` | `attempted_edge_flip`, `paired_post_decision_degrees_every_production_attempt` |
@@ -210,16 +213,16 @@ A second interpreter can invoke `analyze` with only the saved sweep as input. Th
 
 ## 8. Exact scientific oracle and acceptance tests
 
-At $N=3$, $\alpha=2$ and $\beta=6\log 2$, the four connected labeled graphs are one triangle and three paths. The triangle has $m=3$, mean pair distance $1$ and energy $5/2$. Each path has $m=2$, mean pair distance $4/3$ and energy $7/3$. The energy gap is $1/6$. The triangle's Boltzmann mass relative to one path is $\exp[-(6\log 2)/6]=1/2$. Normalize the four masses to obtain triangle probability $1/7$ and probability $2/7$ for each individual path.
+At $N=3$, $\alpha=2$ and $\beta=6\log 2$, the four connected labeled graphs are one triangle and three paths. Their pair-distance sums are $S=3$ for the triangle and $S=4$ for each path, so $H_\alpha=m+\alpha S$ is $3+6=9$ for the triangle and $2+8=10$ for each path. The energy gap is $1$. The triangle's Boltzmann mass relative to one path is $\exp[-6\log 2]=1/64$. Normalize the four masses to obtain triangle probability $64/67$ and probability $1/67$ for each individual path.
 
 | From | To | Transition probability per attempt |
 |---|---|---|
-| Triangle | One specified path | $1/3$. Deleting the specific edge lowers energy. |
-| One specified path | Triangle | $1/6$. Adding its missing edge is proposed with probability $1/3$ and accepted with probability $1/2$. |
-| One specified path | Same path | $5/6$. Two possible deletions disconnect it, and adding the missing edge may be rejected. |
-| Triangle | Triangle | $0$. Every proposed change leads downhill. |
+| Triangle | One specified path | $1/192$. Deleting the specific edge is proposed with probability $1/3$ and accepted with probability $1/64$. |
+| One specified path | Triangle | $1/3$. Adding its missing edge is proposed with probability $1/3$ and always accepted. |
+| One specified path | Same path | $2/3$. Two of the three proposals delete a bridge and are rejected. |
+| Triangle | Triangle | $63/64$. Every proposed change raises energy and is rejected with probability $1-1/64$. |
 
-The flux on each triangle–path link is $1/21$ in either direction. The exact expectation of normalized maximum degree is 1. The exact expectation of normalized average degree is $(1/7)\cdot1 + (6/7)\cdot(2/3)=5/7$. These are deterministic checks on weights and transition probabilities. A finite random trajectory generally yields a different average.
+The flux on each triangle–path link is $1/201$ in either direction. The exact expectation of normalized maximum degree is 1. The exact expectation of normalized average degree is $(64/67)\cdot1+(3/67)\cdot(2/3)=66/67$. At $N=3$ and $\alpha=1$ all four graphs have $H_\alpha=6$, so the stationary law is uniform for every `beta`; that tie is the same condition $N-1+\alpha(N-1)^2=B+\alpha B$ that puts the star–complete crossover at $\alpha=1$. These are deterministic checks on weights and transition probabilities. A finite random trajectory generally yields a different average.
 
 Acceptance covers the following independent cases.
 

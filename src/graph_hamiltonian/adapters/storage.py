@@ -54,8 +54,9 @@ class DirectoryStore:
         manifest = {
             "schema_version": 1,
             "sweep_id": sweep_id,
-            "model_revision": "thesis-eq-3.3-v1",
+            "model_revision": "thesis-eq-3.4-v1",
             "method_revision": "single-edge-metropolis-v1",
+            "energy": "edge_count_plus_alpha_distance_sum_v1",
             "observables": ["normalized_max_degree_v1", "normalized_average_degree_v1"],
             "evaluator": "networkx-full-distance-sum-v1",
             "initial_state": "complete_labeled_graph",

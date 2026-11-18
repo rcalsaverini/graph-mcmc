@@ -1,6 +1,6 @@
 # Graph Hamiltonian
 
-Estimate the equilibrium means of normalized maximum and average degree by sweeping bare coupling α on connected, simple, labeled graphs. Fix N and inverse temperature β in thesis Eq. 3.3, initialize a fresh complete graph at each α, and use single-edge Metropolis. The implementation and its scientific contract are described in [the technical specification](SPECIFICATION.md).
+Estimate the equilibrium means of normalized maximum and average degree by sweeping bare coupling α on connected, simple, labeled graphs. Fix N and the inverse temperature β of the thesis energy H = m + α·S, where m is the edge count and S the sum of all pair distances (thesis Eq. 3.4, in units of one edge). A star and the complete graph have equal energy at α = 1 for every N, so the sweep brackets a star-to-complete crossover there. Each point starts from a fresh complete graph and uses single-edge Metropolis. The implementation and its scientific contract are described in [the technical specification](SPECIFICATION.md).
 
 ## Install and run
 
@@ -37,4 +37,4 @@ uv run --locked python -m unittest discover -s tests -v
 
 ## Included example
 
-The repository includes a full sweep at N = 16 and β = 7 under `example/`. Rebuild it with `uv run --locked graph-hamiltonian analyze example`. At α = 0.5 all 5,000 retained moves were rejected. The degree estimates at that point therefore reflect one graph.
+The repository includes a full sweep at N = 16 and β = 7 over the default grid under `example/`. Rebuild it with `uv run --locked graph-hamiltonian analyze example`. It shows the star phase below the crossover (α ≤ 0.4, `d_max` ≈ 1 and `d_avg` ≈ 0.125), the disordered region between α = 0.6 and α = 1, and the complete graph from about α = 1.5 (`d_max` = `d_avg` = 1). Each point is one 5,000-attempt production window, so the transition region carries visible scatter.

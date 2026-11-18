@@ -47,8 +47,9 @@ class FileRecordedRuns:
         meta = _read_json(self.directory / "manifest.json")
         expected = {
             "schema_version": 1,
-            "model_revision": "thesis-eq-3.3-v1",
+            "model_revision": "thesis-eq-3.4-v1",
             "method_revision": "single-edge-metropolis-v1",
+            "energy": "edge_count_plus_alpha_distance_sum_v1",
             "retention": "paired_post_decision_degrees_every_production_attempt",
             "step_unit": "attempted_edge_flip",
             "observables": ["normalized_max_degree_v1", "normalized_average_degree_v1"],

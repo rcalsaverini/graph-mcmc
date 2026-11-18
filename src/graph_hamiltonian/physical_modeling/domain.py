@@ -1,4 +1,4 @@
-"""The connected labeled-graph ensemble in thesis Eq. 3.3."""
+"""The connected labeled-graph ensemble of thesis Eq. 3.4 in units of one edge."""
 from dataclasses import dataclass
 from fractions import Fraction
 from math import isfinite
@@ -50,7 +50,8 @@ class ThesisModel:
         )
 
     def energy(self, state: Configuration) -> float:
-        return len(state.edges) / self.alpha + state.distance_sum / self.pair_count
+        """H = m + alpha * (sum of pair distances), one unit of energy per edge."""
+        return len(state.edges) + self.alpha * state.distance_sum
 
     def log_weight_change(self, current: Configuration, proposed: Configuration) -> float:
         if self.beta == 0:
@@ -58,11 +59,11 @@ class ThesisModel:
         dm = len(proposed.edges) - len(current.edges)
         ds = proposed.distance_sum - current.distance_sum
         # Difference of sufficient statistics avoids subtracting two large total energies.
-        delta = -self.beta * (dm / self.alpha + ds / self.pair_count)
+        delta = -self.beta * (dm + self.alpha * ds)
         if isfinite(delta):
             return delta
-        # Tiny alpha can overflow 1/alpha even when beta/alpha is representable.
-        exact = -Fraction(self.beta) * (dm / Fraction(self.alpha) + Fraction(ds, self.pair_count))
+        # Very large alpha can overflow the product even when the difference itself is finite.
+        exact = -Fraction(self.beta) * (dm + Fraction(self.alpha) * ds)
         try:
             return float(exact)
         except OverflowError:

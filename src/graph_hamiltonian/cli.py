@@ -7,7 +7,7 @@ from .composition import analyze_run, simulate_and_analyze
 from .experimentation import SweepFailed, SweepPlan
 
 
-DEFAULT_ALPHAS = (0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0)
+DEFAULT_ALPHAS = (0.1, 0.2, 0.4, 0.6, 0.8, 1.0, 1.25, 1.5, 2.0, 4.0)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -27,7 +27,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.add_argument("--n", type=int, required=True, help="Number of labeled vertices")
         parser.add_argument("--beta", type=float, required=True, help="Nonnegative inverse temperature")
         parser.add_argument("--alphas", nargs="+", metavar="ALPHA",
-                            help="Positive couplings, space- or comma-separated; default 0.5 through 256 by doubling")
+                            help="Positive couplings, space- or comma-separated; default 0.1 to 4 around the alpha=1 crossover")
         parser.add_argument("--burn-in", type=int, default=2000, help="Discarded attempts per point (default 2000)")
         parser.add_argument("--samples", type=int, default=5000, help="Retained attempts per point (default 5000)")
         parser.add_argument("--seed", type=int, default=42, help="Master seed (default 42)")
