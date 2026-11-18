@@ -1,0 +1,69 @@
+"""The connected labeled-graph ensemble in thesis Eq. 3.3."""
+from dataclasses import dataclass
+from fractions import Fraction
+from math import isfinite
+
+Edge = tuple[int, int]
+
+
+@dataclass(frozen=True)
+class Configuration:
+    """Evaluated state on vertices 0 through n-1, produced by GraphEvaluator."""
+    edges: frozenset[Edge]
+    distance_sum: int
+    d_max: float
+    d_avg: float
+
+
+@dataclass(frozen=True)
+class ThesisModel:
+    n: int
+    alpha: float
+    beta: float
+
+    def __post_init__(self) -> None:
+        if type(self.n) is not int or self.n < 2:
+            raise ValueError("n must be an integer of at least 2")
+        if type(self.alpha) not in (int, float) or not isfinite(self.alpha) or self.alpha <= 0:
+            raise ValueError("alpha must be positive and finite")
+        if type(self.beta) not in (int, float) or not isfinite(self.beta) or self.beta < 0:
+            raise ValueError("beta must be nonnegative and finite")
+
+    @property
+    def pair_count(self) -> int:
+        return self.n * (self.n - 1) // 2
+
+    def configuration(
+        self, edges: frozenset[Edge], distance_sum: int | None
+    ) -> Configuration | None:
+        if distance_sum is None:
+            return None
+        degrees = [0] * self.n
+        for u, v in edges:
+            degrees[u] += 1
+            degrees[v] += 1
+        return Configuration(
+            edges=edges,
+            distance_sum=distance_sum,
+            d_max=max(degrees) / (self.n - 1),
+            d_avg=len(edges) / self.pair_count,
+        )
+
+    def energy(self, state: Configuration) -> float:
+        return len(state.edges) / self.alpha + state.distance_sum / self.pair_count
+
+    def log_weight_change(self, current: Configuration, proposed: Configuration) -> float:
+        if self.beta == 0:
+            return 0.0
+        dm = len(proposed.edges) - len(current.edges)
+        ds = proposed.distance_sum - current.distance_sum
+        # Difference of sufficient statistics avoids subtracting two large total energies.
+        delta = -self.beta * (dm / self.alpha + ds / self.pair_count)
+        if isfinite(delta):
+            return delta
+        # Tiny alpha can overflow 1/alpha even when beta/alpha is representable.
+        exact = -Fraction(self.beta) * (dm / Fraction(self.alpha) + Fraction(ds, self.pair_count))
+        try:
+            return float(exact)
+        except OverflowError:
+            return float("inf") if exact > 0 else float("-inf")

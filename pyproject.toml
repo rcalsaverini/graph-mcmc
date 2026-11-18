@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graph-hamiltonian"
+version = "0.1.0"
+description = "Fixed-temperature sweeps of normalized degrees in a connected graph ensemble"
+requires-python = ">=3.10"
+readme = "README.md"
+dependencies = ["networkx>=3.2,<4", "matplotlib>=3.7,<4"]
+
+[project.scripts]
+graph-hamiltonian = "graph_hamiltonian.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

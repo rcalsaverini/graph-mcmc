@@ -1,0 +1,9 @@
+{
+  "sweep_id": "6346f455b1a84db2b950441036daa3fe",
+  "index": 6,
+  "alpha": 32.0,
+  "seed": 16567502951786928870,
+  "status": "completed",
+  "rows": 5000,
+  "stopping_reason": "attempt_budget"
+}

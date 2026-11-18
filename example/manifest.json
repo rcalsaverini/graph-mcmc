@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "sweep_id": "6346f455b1a84db2b950441036daa3fe",
+  "model_revision": "thesis-eq-3.3-v1",
+  "method_revision": "single-edge-metropolis-v1",
+  "observables": [
+    "normalized_max_degree_v1",
+    "normalized_average_degree_v1"
+  ],
+  "evaluator": "networkx-full-distance-sum-v1",
+  "initial_state": "complete_labeled_graph",
+  "step_unit": "attempted_edge_flip",
+  "retention": "paired_post_decision_degrees_every_production_attempt",
+  "rng": "python.random.Random-MT19937",
+  "python_version": "3.12.14",
+  "networkx_version": "3.7",
+  "n": 16,
+  "beta": 7.0,
+  "burn_in": 2000,
+  "samples": 5000,
+  "seed": 42,
+  "points": [
+    {
+      "index": 0,
+      "alpha": 0.5,
+      "seed": 11224090051133801060
+    },
+    {
+      "index": 1,
+      "alpha": 1.0,
+      "seed": 375751784454365419
+    },
+    {
+      "index": 2,
+      "alpha": 2.0,
+      "seed": 12190253771187041508
+    },
+    {
+      "index": 3,
+      "alpha": 4.0,
+      "seed": 16752295321408522441
+    },
+    {
+      "index": 4,
+      "alpha": 8.0,
+      "seed": 6217160321424086092
+    },
+    {
+      "index": 5,
+      "alpha": 16.0,
+      "seed": 9002837098302456865
+    },
+    {
+      "index": 6,
+      "alpha": 32.0,
+      "seed": 16567502951786928870
+    },
+    {
+      "index": 7,
+      "alpha": 64.0,
+      "seed": 6313237314247522181
+    },
+    {
+      "index": 8,
+      "alpha": 128.0,
+      "seed": 8058673161091776119
+    },
+    {
+      "index": 9,
+      "alpha": 256.0,
+      "seed": 4959681945707245005
+    }
+  ]
+}
