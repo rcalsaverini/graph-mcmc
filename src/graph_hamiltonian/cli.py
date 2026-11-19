@@ -21,7 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         parser = argparse.ArgumentParser(
             prog="graph_hamiltonian",
-            description="Sweep bare alpha at fixed N and beta in thesis Eq. 3.3.",
+            description="Sweep alpha at fixed N and beta in thesis Eq. 3.4.",
             epilog="Replay a recorded sweep with: python -m graph_hamiltonian analyze SWEEP_DIRECTORY",
         )
         parser.add_argument("--n", type=int, required=True, help="Number of labeled vertices")

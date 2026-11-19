@@ -23,6 +23,7 @@ The first two commands execute a sweep and plot it. `analyze` takes an existing 
 | `--n` | Required integer number of vertices, at least 2. |
 | `--beta` | Required finite, nonnegative inverse temperature in the units of Eq. 3.4, where one edge costs one unit of energy. Zero selects the uniform ensemble. |
 | `--alphas` | Distinct finite positive bare couplings. Space- and comma-separated values are accepted. The order identifies the planned point indices. |
+| `--evaluator` | `full` (default) recomputes shortest paths. `incremental` maintains a per-run distance matrix. Both supply exact changes for the same model and Metropolis kernel. |
 | `--burn-in` | Number of discarded attempts per point. Default 2,000. Zero starts production on the first attempted flip. |
 | `--samples` | Positive number of production attempts per point. Default 5,000. Cadence is one paired observation per attempt. |
 | `--seed` | Nonnegative integer master seed from which the experiment derives point seeds. Default 42. |
@@ -181,7 +182,7 @@ The manifest pins the scientific interpretation and the run environment.
 | `method_revision` | `single-edge-metropolis-v1` |
 | `energy` | `edge_count_plus_alpha_distance_sum_v1`, meaning $H_\alpha=m+\alpha S$ |
 | `observables` | Ordered IDs `normalized_max_degree_v1`, `normalized_average_degree_v1` |
-| `evaluator`, `initial_state` | `networkx-full-distance-sum-v1`, `complete_labeled_graph` |
+| `evaluator`, `initial_state` | Selected evaluator revision and `complete_labeled_graph` |
 | `step_unit`, `retention` | `attempted_edge_flip`, `paired_post_decision_degrees_every_production_attempt` |
 | `rng` | `python.random.Random-MT19937` |
 | `python_version`, `networkx_version` | Versions installed in the runtime that executed the sweep |
