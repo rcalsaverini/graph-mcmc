@@ -109,20 +109,46 @@ class IncrementalGraphEvaluator:
         return self._configuration(edge_set, neighbors, distances, int(distances.sum()) // 2)
 
     def flip(self, current: CachedConfiguration, pair: Edge) -> CachedConfiguration | None:
+        stages = self.prepare_flip(current, pair)
+        if stages is not None:
+            for stage in stages:
+                if isinstance(stage, CachedConfiguration):
+                    return stage
+        return None
+
+    def prepare_flip(
+        self, current: CachedConfiguration, pair: Edge
+    ) -> Iterator[float | CachedConfiguration] | None:
+        """Check feasibility, then emit upper bounds followed by the exact candidate."""
         edge = self.model.edge(*pair)
         u, v = edge
         neighbors = _after_flip(current.neighbors, edge)
         if edge not in current.edges:
             via_edge = current.distances[:, u, None] + 1 + current.distances[v, :]
             distances = np.minimum(current.distances, np.minimum(via_edge, via_edge.T))
-            distance_sum = int(distances.sum()) // 2
-        else:
-            first_row = _distance_row(neighbors, u)
-            if first_row is None:
-                return None
-            distances = current.distances.copy()
-            distance_sum = current.distance_sum
-            for source, row in _deletion_rows(current, edge, neighbors, first_row):
-                distance_sum += _row_increase(current, source, row)
-                distances[source] = row
-        return self._configuration(current.edges ^ {edge}, neighbors, distances, distance_sum)
+            state = self._configuration(current.edges | {edge}, neighbors, distances,
+                                        int(distances.sum()) // 2)
+            return iter((state,))
+
+        first_row = _distance_row(neighbors, u)
+        if first_row is None:
+            return None
+        return self._stage_deletion(current, edge, neighbors, first_row)
+
+    def _stage_deletion(
+        self, current: CachedConfiguration, edge: Edge, neighbors: Neighbors, first_row: Distances
+    ) -> Iterator[float | CachedConfiguration]:
+        changes = []
+        increase = 0
+        for source, row in _deletion_rows(current, edge, neighbors, first_row):
+            extra = _row_increase(current, source, row)
+            if extra:
+                increase += extra
+                # Later rows can only add to the unordered distance sum.
+                yield self.model.log_weight_delta(-1, increase)
+            changes.append((source, row))
+        distances = current.distances.copy()
+        for source, row in changes:
+            distances[source] = row
+        yield self._configuration(current.edges - {edge}, neighbors, distances,
+                                  current.distance_sum + increase)

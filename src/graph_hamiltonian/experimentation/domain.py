@@ -21,7 +21,7 @@ def _finite_number(value: object) -> bool:
 class Evaluator(Enum):
     """Reproducible implementations of the thesis model's edge-flip evaluation."""
     FULL = "networkx-full-distance-sum-v1"
-    INCREMENTAL = "numpy-incremental-distance-sum-v1"
+    INCREMENTAL = "numpy-incremental-distance-sum-v2"
 
 
 @dataclass(frozen=True)
