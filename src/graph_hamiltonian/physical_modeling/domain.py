@@ -33,6 +33,13 @@ class ThesisModel:
     def pair_count(self) -> int:
         return self.n * (self.n - 1) // 2
 
+    def edge(self, u: int, v: int) -> Edge:
+        if type(u) is not int or type(v) is not int or not (
+            0 <= u < self.n and 0 <= v < self.n and u != v
+        ):
+            raise ValueError("an edge must connect distinct integer labels in range(n)")
+        return (u, v) if u < v else (v, u)
+
     def configuration(
         self, edges: frozenset[Edge], distance_sum: int | None
     ) -> Configuration | None:
