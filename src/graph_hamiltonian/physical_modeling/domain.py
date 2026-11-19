@@ -61,10 +61,14 @@ class ThesisModel:
         return len(state.edges) + self.alpha * state.distance_sum
 
     def log_weight_change(self, current: Configuration, proposed: Configuration) -> float:
+        return self.log_weight_delta(
+            len(proposed.edges) - len(current.edges), proposed.distance_sum - current.distance_sum
+        )
+
+    def log_weight_delta(self, dm: int, ds: int) -> float:
+        """Change in log weight for increments in edge count and unordered distance sum."""
         if self.beta == 0:
             return 0.0
-        dm = len(proposed.edges) - len(current.edges)
-        ds = proposed.distance_sum - current.distance_sum
         # Difference of sufficient statistics avoids subtracting two large total energies.
         delta = -self.beta * (dm + self.alpha * ds)
         if isfinite(delta):

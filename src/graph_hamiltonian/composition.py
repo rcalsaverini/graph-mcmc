@@ -16,16 +16,16 @@ def analyze_run(run_dir: Path) -> Path:
 def simulate_and_analyze(plan: SweepPlan, parent: Path) -> Path:
     from .adapters.metropolis import MetropolisMethod
     from .adapters.storage import DirectoryStore
-    from .numerical_inference.adapters import GraphFlipProblem
+    from .numerical_inference.adapters import GraphFlipProblem, StagedGraphFlipProblem
     from .physical_modeling import GraphEvaluator, ThesisModel
     from .physical_modeling.adapters import NetworkXDistances
 
-    def problem_at(point: RunPlan) -> GraphFlipProblem:
+    def problem_at(point: RunPlan) -> GraphFlipProblem | StagedGraphFlipProblem:
         model = ThesisModel(point.n, point.alpha, point.beta)
         if point.evaluator is Evaluator.INCREMENTAL:
             from .physical_modeling.incremental import IncrementalGraphEvaluator
 
-            return GraphFlipProblem(IncrementalGraphEvaluator(model))
+            return StagedGraphFlipProblem(IncrementalGraphEvaluator(model))
         return GraphFlipProblem(GraphEvaluator(model, NetworkXDistances()))
 
     store = DirectoryStore(parent)

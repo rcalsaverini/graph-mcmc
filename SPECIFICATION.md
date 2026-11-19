@@ -245,3 +245,9 @@ python -m unittest discover -s tests -v
 ```
 
 The five test modules exercise the ensemble and kernel, experiment lifecycle, analysis, dependency direction and command line. Increasing the MCMC budget is a protocol decision. It cannot replace deterministic checks on the model, transition rule and retained-data semantics.
+
+### Incremental evaluation and early rejection
+
+The optional incremental evaluator stages one proposed graph at a time. Physical Modeling caches exact unweighted pair distances. Adding an edge compares the old path and both orientations of the shortcut. Deleting an edge first checks connectivity, reuses that first distance row and updates only sources whose shortest routes lose their sole predecessor at the farther endpoint.
+
+For a deletion, let P be the sum of distance increases found so far, counting each unordered pair once. Under the Eq. 3.4 energy used here, the total energy increase is at least −1 + αP. For β ≥ 0 the corresponding upper bound on the change in log weight is −β(−1 + αP). Numerical Inference draws its usual variate after feasibility has been established. It discards a candidate when the bound falls strictly below log(u), and otherwise continues to the exact proposal. A bridge deletion consumes no acceptance draw. Acceptance adopts the complete candidate cache, and a rejected attempt emits the previous state's measurements at the usual cadence. The manifest distinguishes this evaluator revision from the one that computes every candidate to completion.
