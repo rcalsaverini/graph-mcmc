@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from enum import Enum
 import hashlib
 from math import isfinite
 
@@ -17,6 +18,12 @@ def _finite_number(value: object) -> bool:
     return type(value) in (int, float) and isfinite(value)
 
 
+class Evaluator(Enum):
+    """Reproducible implementations of the thesis model's edge-flip evaluation."""
+    FULL = "networkx-full-distance-sum-v1"
+    INCREMENTAL = "numpy-incremental-distance-sum-v1"
+
+
 @dataclass(frozen=True)
 class RunPlan:
     index: int
@@ -26,6 +33,7 @@ class RunPlan:
     burn_in: int
     samples: int
     seed: int
+    evaluator: Evaluator = Evaluator.FULL
 
     def retained(self, rows: Iterable[DegreeMeasurement]) -> Iterator[DegreeMeasurement]:
         """Only a complete, consecutively indexed production window can be published."""
@@ -46,12 +54,15 @@ class SweepPlan:
     burn_in: int
     samples: int
     seed: int
+    evaluator: Evaluator = Evaluator.FULL
 
     def __post_init__(self) -> None:
         _check_integer("n", self.n, 2)
         _check_integer("burn_in", self.burn_in, 0)
         _check_integer("samples", self.samples, 1)
         _check_integer("seed", self.seed, 0)
+        if not isinstance(self.evaluator, Evaluator):
+            raise ValueError("expected an Evaluator for the sweep")
         if not _finite_number(self.beta) or self.beta < 0:
             raise ValueError("beta must be finite and >= 0")
         alphas = tuple(self.alphas)
@@ -69,7 +80,8 @@ class SweepPlan:
             # Key by coordinate so rerunning a single point reproduces its stream.
             key = f"graph-hamiltonian-v1/{self.seed}/{alpha.hex()}".encode("ascii")
             seed = int.from_bytes(hashlib.sha256(key).digest()[:8], "big")
-            runs.append(RunPlan(index, self.n, self.beta, alpha, self.burn_in, self.samples, seed))
+            runs.append(RunPlan(index, self.n, self.beta, alpha, self.burn_in, self.samples,
+                                seed, self.evaluator))
         return tuple(runs)
 
 

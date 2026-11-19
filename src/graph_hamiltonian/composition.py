@@ -1,7 +1,7 @@
 """Connect the local graph model, sampler, filesystem and analysis use cases."""
 from pathlib import Path
 
-from .experimentation import RunPlan, SweepPlan, execute_sweep
+from .experimentation import Evaluator, RunPlan, SweepPlan, execute_sweep
 
 
 def analyze_run(run_dir: Path) -> Path:
@@ -20,11 +20,13 @@ def simulate_and_analyze(plan: SweepPlan, parent: Path) -> Path:
     from .physical_modeling import GraphEvaluator, ThesisModel
     from .physical_modeling.adapters import NetworkXDistances
 
-    distances = NetworkXDistances()
-
     def problem_at(point: RunPlan) -> GraphFlipProblem:
         model = ThesisModel(point.n, point.alpha, point.beta)
-        return GraphFlipProblem(GraphEvaluator(model, distances))
+        if point.evaluator is Evaluator.INCREMENTAL:
+            from .physical_modeling.incremental import IncrementalGraphEvaluator
+
+            return GraphFlipProblem(IncrementalGraphEvaluator(model))
+        return GraphFlipProblem(GraphEvaluator(model, NetworkXDistances()))
 
     store = DirectoryStore(parent)
     sweep_id = execute_sweep(plan, MetropolisMethod(problem_at), store)

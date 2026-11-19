@@ -12,7 +12,7 @@ import platform
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from ..experimentation import DegreeMeasurement, RunPlan, SweepPlan
+from ..experimentation import DegreeMeasurement, Evaluator, RunPlan, SweepPlan
 
 
 def _write_json(path: Path, value: dict) -> None:
@@ -58,7 +58,7 @@ class DirectoryStore:
             "method_revision": "single-edge-metropolis-v1",
             "energy": "edge_count_plus_alpha_distance_sum_v1",
             "observables": ["normalized_max_degree_v1", "normalized_average_degree_v1"],
-            "evaluator": "networkx-full-distance-sum-v1",
+            "evaluator": plan.evaluator.value,
             "initial_state": "complete_labeled_graph",
             "step_unit": "attempted_edge_flip",
             "retention": "paired_post_decision_degrees_every_production_attempt",
@@ -72,6 +72,8 @@ class DirectoryStore:
             "seed": plan.seed,
             "points": [_point_identity(run) for run in runs],
         }
+        if plan.evaluator is Evaluator.INCREMENTAL:
+            manifest["numpy_version"] = version("numpy")
         self.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=self.parent, prefix=".plan-") as temp:
             stage = Path(temp)
@@ -85,6 +87,7 @@ class DirectoryStore:
         manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
         if (manifest["sweep_id"] != sweep_id or not 0 <= run.index < len(manifest["points"])
                 or manifest["points"][run.index] != _point_identity(run)
+                or manifest["evaluator"] != run.evaluator.value
                 or any(manifest[k] != getattr(run, k) for k in ("n", "beta", "burn_in", "samples"))):
             raise ValueError("run does not belong to the recorded sweep plan")
         target = directory / f"point-{run.index:04d}"
