@@ -19,6 +19,8 @@ uv run --locked graph-hamiltonian --n 8 --beta 7 --alphas 0.5 2 8 --burn-in 100 
 
 The command prints the path to `degrees.png`. Its directory also contains `summary.csv` with the two sample means at each coupling, `manifest.json` with the model and protocol, and one directory per point with measurements and a terminal outcome. Each row records both normalized degrees after an attempted update. A rejection counts as another observation of the current graph. A completed run establishes that the requested budget was reached. Assess equilibration separately.
 
+Pass `--evaluator incremental` to cache and update pairwise distances during each run. The default `full` evaluator recomputes distances with NetworkX. Both use the same Metropolis moves and seeds. The sweep manifest records the evaluator revision.
+
 ## Rebuild a figure
 
 Replace SWEEP_DIRECTORY below with the directory containing the manifest. Replay reads the original paired measurements and writes a new summary and figure.

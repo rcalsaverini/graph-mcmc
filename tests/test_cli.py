@@ -89,6 +89,25 @@ runpy.run_module('graph_hamiltonian', run_name='__main__')
         self.assertEqual((png.parent / "summary.csv").read_bytes(), expected)
         self.assertTrue(png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
 
+    def test_incremental_sweep_matches_full_and_replays(self):
+        args = ["-m", "graph_hamiltonian", "--n", "6", "--beta", "7", "--alphas",
+                "0.1", "1", "4", "--burn-in", "20", "--samples", "200"]
+        def run(flags):
+            result = self.run_python(args + flags)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return Path(result.stdout.strip()).parent
+        baseline = run([])
+        cached = run(["--evaluator", "incremental"])
+        for path in [baseline / "summary.csv", *baseline.glob("point-*/measurements.csv")]:
+            self.assertEqual(path.read_bytes(), (cached / path.relative_to(baseline)).read_bytes())
+        manifest = json.loads((cached / "manifest.json").read_text())
+        self.assertIn("incremental", manifest["evaluator"])
+        self.assertIn("numpy_version", manifest)
+        (cached / "summary.csv").unlink()
+        replay = self.run_python(["-m", "graph_hamiltonian", "analyze", str(cached)])
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+        self.assertEqual((cached / "summary.csv").read_bytes(), (baseline / "summary.csv").read_bytes())
+
     def test_invalid_sweep_rejected_before_creating_an_execution(self):
         output = self.root / "invalid"
         for arguments in [
