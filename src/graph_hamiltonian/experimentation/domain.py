@@ -4,8 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from decimal import Decimal
 import hashlib
 from math import isfinite
+
+
+_MAX_GRID_POINTS = 10_000
 
 
 def _check_integer(name: str, value: int, minimum: int) -> None:
@@ -15,6 +19,35 @@ def _check_integer(name: str, value: int, minimum: int) -> None:
 
 def _finite_number(value: object) -> bool:
     return type(value) in (int, float) and isfinite(value)
+
+
+def linear_grid(start: float, stop: float, step: float) -> tuple[float, ...]:
+    """Ascending grid of start, start+step, ... not beyond stop.
+
+    The arithmetic is decimal because a point's seed is derived from its binary64 alpha: a step
+    accumulated in floating point (0.1 * 3 = 0.30000000000000004) would silently name a different
+    experiment than the 0.3 a user types by hand.
+    """
+    for name, value in (("start", start), ("step", step)):
+        if not _finite_number(value) or value <= 0:
+            raise ValueError(f"{name} must be finite and positive")
+    if not _finite_number(stop):
+        raise ValueError("stop must be finite")
+    if start >= stop:
+        raise ValueError("a range needs start < stop; use a single value instead")
+    lower, upper, stride = (Decimal(repr(float(value))) for value in (start, stop, step))
+    if stride > upper - lower:
+        raise ValueError("a range must contain at least two points; use a single value instead")
+    values = []
+    count = 0
+    while True:
+        value = lower + count * stride
+        if value > upper:
+            return tuple(float(v) for v in values)
+        values.append(value)
+        count += 1
+        if count > _MAX_GRID_POINTS:
+            raise ValueError(f"a range may hold at most {_MAX_GRID_POINTS} points; increase the step")
 
 
 @dataclass(frozen=True)

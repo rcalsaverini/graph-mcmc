@@ -9,7 +9,9 @@ from uuid import uuid4
 
 from graph_hamiltonian.adapters.metropolis import MetropolisMethod
 from graph_hamiltonian.adapters.storage import DirectoryStore
-from graph_hamiltonian.experimentation import DegreeMeasurement, SweepFailed, SweepPlan, execute_sweep
+from graph_hamiltonian.experimentation import (
+    DegreeMeasurement, SweepFailed, SweepPlan, execute_sweep, linear_grid
+)
 
 
 def plan():
@@ -123,6 +125,32 @@ class RunStoreTests(unittest.TestCase):
         self.assertEqual(seeds(replace(self.spec, alphas=(8, 4, 2))), original)
         self.assertEqual(seeds(replace(self.spec, alphas=(4,))), {4: original[4]})
         self.assertNotEqual(seeds(replace(self.spec, seed=43)), original)
+
+
+class LinearGridTests(unittest.TestCase):
+    def test_decimal_steps_reproduce_the_typed_literals(self):
+        typed = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5)
+        generated = linear_grid(0.1, 1.5, 0.1)
+        self.assertEqual(generated, typed)
+        self.assertEqual(tuple(value.hex() for value in generated),
+                         tuple(value.hex() for value in typed))
+
+    def test_stop_is_included_only_when_the_step_lands_on_it(self):
+        self.assertEqual(linear_grid(0.1, 1.4, 0.5), (0.1, 0.6, 1.1))
+        self.assertEqual(linear_grid(1, 10, 9), (1.0, 10.0))
+
+    def test_degenerate_ranges_are_rejected(self):
+        for arguments in [(1, 0.5, 0.1), (0.1, 0.1, 0.1), (0.1, 1.5, 0), (0, 1, 0.1),
+                          ("0.1", 1.5, 0.1), (0.1, float("nan"), 0.1)]:
+            with self.subTest(arguments=arguments):
+                with self.assertRaises(ValueError):
+                    linear_grid(*arguments)
+
+    def test_a_range_must_hold_between_two_and_ten_thousand_points(self):
+        with self.assertRaises(ValueError):
+            linear_grid(0.1, 1.5, 2)
+        with self.assertRaises(ValueError):
+            linear_grid(0.0001, 10, 0.0001)
 
 
 class InferenceMethodContractTests(unittest.TestCase):
