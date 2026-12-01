@@ -26,10 +26,10 @@ class CommandLineTests(unittest.TestCase):
             cwd=self.root, env=self.environment, timeout=45,
         )
 
-    def simulate(self, n=2, samples=5):
+    def simulate(self, n=2, samples=5, alphas=("2", "0.5")):
         result = self.run_python([
             "-m", "graph_hamiltonian", "--n", str(n), "--beta", "0",
-            "--alphas", "2", "0.5", "--seed", "42", "--burn-in", "3",
+            "--alphas", *alphas, "--seed", "42", "--burn-in", "3",
             "--samples", str(samples), "--out", str(self.root / "sweeps"),
         ])
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -88,6 +88,29 @@ runpy.run_module('graph_hamiltonian', run_name='__main__')
         self.assertEqual(replay.returncode, 0, replay.stderr)
         self.assertEqual((png.parent / "summary.csv").read_bytes(), expected)
         self.assertTrue(png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+
+    def test_linear_range_expands_to_the_alpha_values_typed_by_hand(self):
+        sweep = self.simulate(alphas=["0.1..0.4:0.1"]).parent
+        meta = json.loads((sweep / "manifest.json").read_text())
+        self.assertEqual([point["alpha"] for point in meta["points"]], [0.1, 0.2, 0.3, 0.4])
+
+    def test_literals_and_ranges_keep_the_order_they_were_written_in(self):
+        sweep = self.simulate(alphas=["2", "0.1..0.3:0.1"]).parent
+        meta = json.loads((sweep / "manifest.json").read_text())
+        self.assertEqual([point["alpha"] for point in meta["points"]], [2, 0.1, 0.2, 0.3])
+
+    def test_invalid_ranges_rejected_before_creating_an_execution(self):
+        output = self.root / "invalid"
+        for alphas in (["0.1..1.5"], ["1..0.5:0.1"], ["0.1..1.5:0"],
+                       ["0.1..1.5:x2"], ["0.1..0.4:0.1", "0.2"], [""]):
+            with self.subTest(alphas=alphas):
+                result = self.run_python([
+                    "-m", "graph_hamiltonian", "--n", "3", "--beta", "1",
+                    "--alphas", *alphas, "--out", str(output),
+                ])
+                self.assertNotEqual(result.returncode, 0)
+                self.assertTrue(result.stderr.strip())
+                self.assertEqual(list(output.rglob("manifest.json")), [])
 
     def test_invalid_sweep_rejected_before_creating_an_execution(self):
         output = self.root / "invalid"

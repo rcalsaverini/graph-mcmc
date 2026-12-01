@@ -19,6 +19,13 @@ uv run --locked graph-hamiltonian --n 8 --beta 7 --alphas 0.5 2 8 --burn-in 100 
 
 The command prints the path to `degrees.png`. Its directory also contains `summary.csv` with the two sample means at each coupling, `manifest.json` with the model and protocol, and one directory per point with measurements and a terminal outcome. Each row records both normalized degrees after an attempted update. A rejection counts as another observation of the current graph. A completed run establishes that the requested budget was reached. Assess equilibration separately.
 
+A grid of couplings can be written as an inclusive linear range, `START..STOP:STEP`. Ranges and literals can be mixed; the resolved points keep the order written.
+
+```bash
+# fifteen points from 0.1 to 1.5 in steps of 0.1
+uv run --locked graph-hamiltonian --n 16 --beta 7 --alphas 0.1..1.5:0.1
+```
+
 ## Rebuild a figure
 
 Replace SWEEP_DIRECTORY below with the directory containing the manifest. Replay reads the original paired measurements and writes a new summary and figure.

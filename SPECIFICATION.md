@@ -11,6 +11,7 @@ The unit of work visible to a scientist is a sweep. The unit that becomes durabl
 ```bash
 python -m graph_hamiltonian --n 16 --beta 7
 python -m graph_hamiltonian --n 16 --beta 7 --alphas 0.5 2 8 --burn-in 2000 --samples 5000 --seed 42 --out runs
+python -m graph_hamiltonian --n 16 --beta 7 --alphas 0.1..1.5:0.1
 python -m graph_hamiltonian analyze "runs/YOUR_SWEEP_ID"
 ```
 
@@ -22,7 +23,7 @@ The first two commands execute a sweep and plot it. `analyze` takes an existing 
 |---|---|
 | `--n` | Required integer number of vertices, at least 2. |
 | `--beta` | Required finite, nonnegative inverse temperature in the units of Eq. 3.4, where one edge costs one unit of energy. Zero selects the uniform ensemble. |
-| `--alphas` | Distinct finite positive bare couplings. Space- and comma-separated values are accepted. The order identifies the planned point indices. |
+| `--alphas` | Distinct finite positive bare couplings. Each element is either a literal or an inclusive linear range `START..STOP:STEP`, whose points replace the range in place, ascending. Space- and comma-separated values are accepted. A range is built in decimal arithmetic, so a generated point is the same binary64 value as the literal typed by hand; `STOP` is included only when the step lands on it. The order identifies the planned point indices. |
 | `--burn-in` | Number of discarded attempts per point. Default 2,000. Zero starts production on the first attempted flip. |
 | `--samples` | Positive number of production attempts per point. Default 5,000. Cadence is one paired observation per attempt. |
 | `--seed` | Nonnegative integer master seed from which the experiment derives point seeds. Default 42. |
@@ -138,7 +139,7 @@ Analysis holds an independent `DegreeMeasurement` with an attempt index and two 
 
 ## 6. Execution and publication
 
-1. Parse the request and construct a frozen `SweepPlan`. Normalize alpha values to floats and reject duplicates, nonfinite controls and out-of-range budgets before allocating a sweep.
+1. Parse the request and construct a frozen `SweepPlan`. Expand any `START..STOP:STEP` range, normalize alpha values to floats and reject duplicates, nonfinite controls and out-of-range budgets before allocating a sweep.
 2. Build all zero-based `RunPlan` values in the submitted order. Derive the point seed from the master seed and the exact binary64 representation of its alpha.
 3. Create the sweep directory and publish the manifest. This records the intended points even if execution later stops.
 4. For each plan, bind the thesis model to the full graph evaluator and Metropolis driver. Translate each emitted `Sample` into an Experimentation record. The run service verifies contiguous indices beginning at `burn_in + 1` and requires exactly `samples` rows.
