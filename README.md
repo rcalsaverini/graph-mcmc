@@ -1,5 +1,11 @@
 # Graph Hamiltonian
 
+**Maturity: Research prototype.**
+
+This project revisits a statistical-mechanics model of network organization: what structures emerge when the cost of adding edges competes with the cost of long communication paths? It provides reproducible finite-size Monte Carlo sweeps, not a proof of a thermodynamic phase transition.
+
+Related work: [doctoral thesis](https://github.com/rcalsaverini/Thesis), [defense presentation](https://github.com/rcalsaverini/ThesisPresentation), and [AuthCPP](https://github.com/rcalsaverini/AuthCPP), the original simulation code.
+
 Estimate the equilibrium means of normalized maximum and average degree by sweeping bare coupling α on connected, simple, labeled graphs. Fix N and the inverse temperature β of the thesis energy H = m + α·S, where m is the edge count and S the sum of all pair distances (thesis Eq. 3.4, in units of one edge). A star and the complete graph have equal energy at α = 1 for every N, so the sweep brackets a star-to-complete crossover there. Each point starts from a fresh complete graph and uses single-edge Metropolis. The implementation and its scientific contract are described in [the technical specification](SPECIFICATION.md).
 
 ## Install and run
