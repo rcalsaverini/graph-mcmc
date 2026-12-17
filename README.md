@@ -51,3 +51,7 @@ uv run --locked python -m unittest discover -s tests -v
 ## Included example
 
 The repository includes a full sweep at N = 16 and β = 7 over the default grid under `example/`. Rebuild it with `uv run --locked graph-hamiltonian analyze example`. It shows the star phase below the crossover (α ≤ 0.4, `d_max` ≈ 1 and `d_avg` ≈ 0.125), the disordered region between α = 0.6 and α = 1, and the complete graph from about α = 1.5 (`d_max` = `d_avg` = 1). Each point is one 5,000-attempt production window, so the transition region carries visible scatter.
+
+## License
+
+The original simulation code and software documentation are licensed under the [Apache License 2.0](LICENSE). The bundled doctoral thesis PDF is excluded from this grant and retains its own rights and terms. Example simulation measurements are outputs of the experiment, not third-party input data; this software license does not purport to determine rights in the thesis or other research materials.
